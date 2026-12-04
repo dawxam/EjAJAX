@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Practica 2</title>
+</head>
+<body>
+    <label for="product-id">ID del producto:</label>
+    <input type="number" id="product-id" min="1" placeholder="Ej. 1">
+    <button id="btn-buscar" type="button">Enviar</button>
+
+    <h2>GET</h2>
+    <ul id="prod-list"></ul>
+
+    <h2>Resultado POST</h2>
+    <p id="post-title">-</p>
+
+    <h2>Status</h2>
+    <p id="status-code">-</p>
+
+    <script>
+        const inputId = document.getElementById('product-id');
+        const btnBuscar = document.getElementById('btn-buscar');
+        const prodList = document.getElementById('prod-list');
+        const postTitleEl = document.getElementById('post-title');
+        const statusCodeEl = document.getElementById('status-code');
+
+        const procesarProducto = async () => {
+            const id = inputId.value.trim();
+
+            prodList.innerHTML = '';
+            postTitleEl.textContent = '-';
+            statusCodeEl.textContent = 'Cargando...';
+
+            if (!id) {
+                statusCodeEl.textContent = 'Introduce un ID válido';
+                return;
+            }
+
+            try {
+                const getResponse = await fetch(`https://dummyjson.com/products/${id}`);
+
+                if (!getResponse.ok) {
+                    statusCodeEl.textContent = getResponse.status;
+                    return;
+                }
+
+                const data = await getResponse.json();
+
+                const prodItem = document.createElement('li');
+                prodItem.textContent = `ID: ${data.id} | Título: ${data.title} | Precio: $${data.price}`;
+                prodList.appendChild(prodItem);
+
+                const payload = {
+                    id: data.id,
+                    title: data.title,
+                    price: data.price
+                };
+
+                const postResponse = await fetch('https://httpbin.org/post', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                const postData = await postResponse.json();
+                postTitleEl.textContent = postData.json.title;
+
+                statusCodeEl.textContent = getResponse.status === 200 && postResponse.ok
+                    ? 200
+                    : postResponse.status;
+            } catch (error) {
+                console.error('Error en la petición:', error);
+                statusCodeEl.textContent = 'Error de red';
+            }
+        };
+
+        btnBuscar.addEventListener('click', procesarProducto);
+    </script>
+</body>
+</html>

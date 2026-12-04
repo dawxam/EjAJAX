@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Practica1</title>
+</head>
+<body>
+    <div id="container"></div>
+    <script>
+        const usuario = { 
+            nombre: "", 
+            apellido: "",
+            email: "",
+            direccion: "",
+            estado: "",
+            foto: ""
+        };
+        const usuarios = [];
+        
+        fetch("https://randomuser.me/api/")
+        .then(response => {
+            return response.json();
+        })
+        .then(data => {
+            console.log('Datos recibidos:', data.results[0]);
+            const user = data.results[0];
+
+            usuario.nombre = user.name.first;
+            usuario.apellido = user.name.last;
+            usuario.email = user.email;
+            usuario.direccion = `${user.location.street.number} ${user.location.street.name}, ${user.location.city}, ${user.location.state}, ${user.location.country}`;
+            usuario.estado = user.location.state;
+            usuario.foto = user.picture.large;
+            usuarios.push(usuario);
+            
+            document.getElementById('container').innerHTML = `
+            <h2>Usuario Aleatorio</h2>
+                <img src="${usuario.foto}" alt="Foto de ${usuario.nombre}">
+                <p><strong>Nombre:</strong> ${usuario.nombre} ${usuario.apellido}</p>
+                <p><strong>Email:</strong> ${usuario.email}</p>
+                <p><strong>Dirección:</strong> ${usuario.direccion}</p>
+                <p><strong>Estado:</strong> ${usuario.estado}</p>
+            `;
+
+
+        })
+        .catch(error => {
+            console.error('Error en la petición:', error);
+        })
+    </script>
+</body>
+</html>

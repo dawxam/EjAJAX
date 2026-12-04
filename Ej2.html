@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ej2</title>
+</head>
+<body>
+    <ul id="user-list"></ul>
+    <script>
+        fetch("https://reqres.in/api/users?page=1")
+        .then(response => {
+            return response.json();
+        })
+        .then(data => {
+            console.log('Datos recibidos:', data.data);
+            const userList = document.getElementById('user-list');
+            data.data.forEach(user => {
+                const li = document.createElement('li');
+                li.textContent = `${user.first_name} ${user.email}`;
+                userList.appendChild(li);
+            });
+        })
+        .catch(error => {
+            console.error('Error en la petición:', error);
+        })
+    </script>
+</body>
+</html>
